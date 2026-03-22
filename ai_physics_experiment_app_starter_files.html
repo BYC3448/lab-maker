@@ -1,0 +1,89 @@
+// === index.html ===
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 물리 실험 설계기</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>AI 물리 실험 설계기</h1>
+
+    <label>학년</label>
+    <select id="grade">
+      <option>고1</option>
+      <option>고2</option>
+      <option>고3</option>
+    </select>
+
+    <label>단원</label>
+    <input id="unit" placeholder="예: 힘과 운동" />
+
+    <button id="generateBtn">실험 생성</button>
+
+    <pre id="result"></pre>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
+
+// === style.css ===
+body {
+  font-family: sans-serif;
+  padding: 20px;
+  background: #f5f5f5;
+}
+
+.container {
+  max-width: 600px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+}
+
+button {
+  margin-top: 10px;
+  padding: 10px;
+}
+
+pre {
+  white-space: pre-wrap;
+  margin-top: 20px;
+}
+
+
+// === script.js ===
+const API_KEY = "YOUR_API_KEY";
+const MODEL = "gemini-2.5-flash";
+
+const systemPrompt = `너는 대한민국 고등학교 과학 교사다.
+실험은 반드시 측정 가능해야 한다.`;
+
+document.getElementById("generateBtn").onclick = async () => {
+  const grade = document.getElementById("grade").value;
+  const unit = document.getElementById("unit").value;
+
+  const userPrompt = `학년: ${grade}\n단원: ${unit}`;
+
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1/models/${MODEL}:generateContent`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": API_KEY
+    },
+    body: JSON.stringify({
+      contents: [{
+        role: "user",
+        parts: [{ text: systemPrompt + "\n\n" + userPrompt }]
+      }]
+    })
+  });
+
+  const data = await res.json();
+  document.getElementById("result").textContent = data.candidates?.[0]?.content?.parts?.[0]?.text || "오류";
+};
